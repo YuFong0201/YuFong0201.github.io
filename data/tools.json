@@ -4,8 +4,8 @@
     "title": "奇老師的電子班寵",
     "featured": true,
     "status": "active",
-    "version": "V3.0.0",
-    "updatedAt": "2026-11-18",
+    "version": "V3.8.0",
+    "updatedAt": "2026-12-13",
     "description": "現已上架 Microsoft Store",
     "categories": ["教學工具", "遊戲"],
     "platforms": ["電子白板","電腦"],
@@ -47,25 +47,25 @@
   },
 
   {
-    "id": "basic-math-check",
-    "title": "國小數學計算能力診斷計分系統",
+    "id": "beatpie",
+    "title": "Beatpie節奏派",
     "featured": false,
-    "status": "maintenance",
-    "version": "V1.2.0",
-    "updatedAt": "2026-11-05",
-    "description": "參考現行數學能力測驗設計的易用型診斷系統，提供普通班教師在申請特教鑑定前的參考依據。",
+    "status": "active",
+    "version": "V1.0.0",
+    "updatedAt": "2026-12-14",
+    "description": "一個音樂教學的新選擇。",
     "categories": ["數學", "備課工具"],
     "platforms": ["電腦"],
     "preview": {
-      "image": "assets/images/previews/basic-math-check.png",
+      "image": "assets/images/previews/beatpie.png",
       "video": ""
     },
     "type": "external",
-    "url": "https://yufong0201.github.io/basic-math-check/",
+    "url": "https://yufong0201.github.io/beatpie/",
     "features": [
-      "參考「2019 基礎數學計算評量」各年級的測驗指標及「臺灣學生成就長期追蹤評量2017年測試題本及成果報告」設計",
-      "提供試卷印製及線上計分產生評量報告的功能",
-      "評量報告可做為普通班教師是否向輔導室提出特教鑑定申請的參考資料"
+      "補足Chrome Music Lab過於簡單、GarageBand太過複雜的銜接性產品",
+      "讓學生使用簡單易用的軟體嘗試創作自己的音樂，且能力及學習經驗能有效銜接更複雜的工具",
+      "適用於電腦、平板、甚至是手機等多種創作介面"
     ]
   },
 
@@ -159,6 +159,28 @@
       "平時製作學習單及小考卷時，可以使用預設題型模板，或使用空白模板自行設計題型",
       "內建破音字注音便利修改、生難字檢測等常用功能(實驗性)、並附帶適用於特教生的題目語音報讀功能",
       "且除了輸出紙本及PDF檔外，也支援線上作答(實驗性)"
+    ]
+  },
+    {
+    "id": "basic-math-check",
+    "title": "國小數學計算能力診斷計分系統",
+    "featured": false,
+    "status": "maintenance",
+    "version": "V1.2.0",
+    "updatedAt": "2026-11-05",
+    "description": "參考現行數學能力測驗設計的易用型診斷系統，提供普通班教師在申請特教鑑定前的參考依據。",
+    "categories": ["數學", "備課工具"],
+    "platforms": ["電腦"],
+    "preview": {
+      "image": "assets/images/previews/basic-math-check.png",
+      "video": ""
+    },
+    "type": "external",
+    "url": "https://yufong0201.github.io/basic-math-check/",
+    "features": [
+      "參考「2019 基礎數學計算評量」各年級的測驗指標及「臺灣學生成就長期追蹤評量2017年測試題本及成果報告」設計",
+      "提供試卷印製及線上計分產生評量報告的功能",
+      "評量報告可做為普通班教師是否向輔導室提出特教鑑定申請的參考資料"
     ]
   }
 ]
