@@ -54,14 +54,14 @@
     "version": "V1.0.0",
     "updatedAt": "2026-12-14",
     "description": "一個音樂教學的新選擇。",
-    "categories": ["數學", "備課工具"],
-    "platforms": ["電腦"],
+    "categories": ["音樂", "教學工具"],
+    "platforms": ["電腦","電子白板", "平板", "手機"],
     "preview": {
       "image": "assets/images/previews/beatpie.png",
       "video": ""
     },
     "type": "external",
-    "url": "https://yufong0201.github.io/beatpie/",
+    "url": "https://yufong0201.github.io/Beatpie/",
     "features": [
       "補足Chrome Music Lab過於簡單、GarageBand太過複雜的銜接性產品",
       "讓學生使用簡單易用的軟體嘗試創作自己的音樂，且能力及學習經驗能有效銜接更複雜的工具",
