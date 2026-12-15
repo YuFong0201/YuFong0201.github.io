@@ -4,6 +4,7 @@
  */
 import { openModal, openCustomModal } from './modal.js';
 import { navigateWithSpatialTransition } from './pageTransition.js';
+import { getIcon } from './icons.js';
 
 let cachedTools = null;
 let isPaletteOpen = false;
@@ -191,7 +192,7 @@ export function initCommandPalette() {
 
         html += `
           <div class="cmd-item ${isActive}" data-cmd-idx="${globalIdx}">
-            ${item.thumb ? `<img src="${item.thumb}" alt="" class="cmd-item-thumb" />` : '<div class="cmd-item-icon">🧰</div>'}
+            ${item.thumb ? `<img src="${item.thumb}" alt="" class="cmd-item-thumb" />` : `<div class="cmd-item-icon">${getIcon('toolbox')}</div>`}
             <div class="cmd-item-info">
               <div class="cmd-item-title-row">
                 <span class="cmd-item-title">${escapeHtml(item.title)}</span>${statusTag}
@@ -213,7 +214,7 @@ export function initCommandPalette() {
         const isActive = globalIdx === selectedIndex ? 'is-selected' : '';
         html += `
           <div class="cmd-item ${isActive}" data-cmd-idx="${globalIdx}">
-            <div class="cmd-item-icon">➔</div>
+            <div class="cmd-item-icon">${getIcon('arrowRight')}</div>
             <div class="cmd-item-info">
               <div class="cmd-item-title-row">
                 <span class="cmd-item-title">${escapeHtml(item.title)}</span>

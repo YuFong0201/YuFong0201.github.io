@@ -149,6 +149,9 @@ export function initKineticTitles(root = document) {
     if (titleEl.dataset.kineticInit === 'true') return;
     titleEl.dataset.kineticInit = 'true';
 
+    const existingIcon = titleEl.querySelector(':scope > svg.ui-icon');
+    const iconHtml = existingIcon ? existingIcon.outerHTML : '';
+
     const rawText = titleEl.textContent.trim();
     if (!rawText) return;
 
@@ -156,7 +159,7 @@ export function initKineticTitles(root = document) {
     titleEl.classList.add('kinetic-title');
 
     const chars = Array.from(rawText);
-    titleEl.innerHTML = chars
+    const charsHtml = chars
       .map((char) => {
         if (char === ' ') {
           return '<span class="kinetic-space">&nbsp;</span>';
@@ -164,6 +167,10 @@ export function initKineticTitles(root = document) {
         return `<span class="kinetic-char-mask" aria-hidden="true"><span class="kinetic-char">${char}</span></span>`;
       })
       .join('');
+
+    titleEl.innerHTML = iconHtml
+      ? `<span class="kinetic-char-mask" aria-hidden="true"><span class="kinetic-char">${iconHtml}</span></span><span class="kinetic-text-wrap">${charsHtml}</span>`
+      : charsHtml;
 
     const charNodes = titleEl.querySelectorAll('.kinetic-char');
 

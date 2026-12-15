@@ -1,3 +1,5 @@
+import { getIcon } from './icons.js';
+
 export function initFeedbackForm() {
   const form = document.getElementById('feedback-form');
   const responseMsg = document.getElementById('response-message');
@@ -64,13 +66,13 @@ export function initFeedbackForm() {
         submitBtn.disabled = false;
         setButtonContent('送出意見回饋');
         responseMsg.className = 'response-message error';
-        responseMsg.textContent = '❌ 傳送失敗，請稍後再試。';
+        responseMsg.innerHTML = `${getIcon('error')}<span>傳送失敗，請稍後再試。</span>`;
       }
     } catch (err) {
       submitBtn.disabled = false;
       setButtonContent('送出意見回饋');
       responseMsg.className = 'response-message error';
-      responseMsg.textContent = '⚠️ 發生網路連線錯誤，請稍後再試。';
+      responseMsg.innerHTML = `${getIcon('warning')}<span>發生網路連線錯誤，請稍後再試。</span>`;
     }
   });
 }

@@ -2,6 +2,7 @@
  * Modal Module (彈窗控制模組 - 支援全卡片多層次 View Transitions 共享元素空間形變 + Microsoft Store 徽章自適應縮放)
  */
 import { initMagneticButtons } from './microInteractions.js';
+import { getIcon } from './icons.js';
 
 let activeSourceElement = null;
 let isTransitioning = false;
@@ -251,7 +252,7 @@ export function openCustomModal(htmlContent, sourceElement = null) {
  * 開啟工具詳情彈窗（同步渲染工具類型標籤、載具平台標籤，並支援 Microsoft Store 官方按鈕替換）
  */
 export function openModal(tool, sourceElement = null) {
-  let buttonHtml = `<a href="${tool.url || '#'}" target="_blank" rel="noopener noreferrer" class="modal-action-btn">立即開啟工具 ➔</a>`;
+  let buttonHtml = `<a href="${tool.url || '#'}" target="_blank" rel="noopener noreferrer" class="modal-action-btn"><span>立即開啟工具</span>${getIcon('arrowRight')}</a>`;
 
   if (tool.status === 'maintenance') {
     buttonHtml = `<button class="modal-action-btn disabled" disabled type="button">系統維護中暫停使用</button>`;

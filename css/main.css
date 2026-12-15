@@ -876,6 +876,33 @@ html.is-splashing .scroll-progress-btn {
   color: #009FB7;
 }
 
+/* ==========================================================================
+   全站自繪 SVG 圖示通用樣式 (Custom UI Icons)
+   ========================================================================== */
+.ui-icon {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cmd-item-icon .ui-icon {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+
+.cmd-item.is-selected .cmd-item-icon {
+  color: #009FB7;
+  background: rgba(0, 159, 183, 0.12);
+}
+
+.cmd-item.is-selected .cmd-item-icon .ui-icon-arrow {
+  transform: translateX(2px);
+}
+
 @media (max-width: 768px) {
   .nav-cmd-btn {
     width: 100%;

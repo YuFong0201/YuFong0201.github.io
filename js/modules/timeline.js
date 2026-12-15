@@ -1,3 +1,5 @@
+import { getIcon } from './icons.js';
+
 export async function renderChangelog() {
   const announcementsContainer = document.getElementById('announcements-container');
   const historyContainer = document.getElementById('history-container');
@@ -23,7 +25,7 @@ export async function renderChangelog() {
     // 2. 渲染工具更新歷史時間軸（內建動態品牌漸層流光光束 .timeline-beam）
     historyContainer.innerHTML = data.history.map(tool => `
       <div class="timeline-tool-group">
-        <h3 class="tool-group-title">🛠️ ${tool.toolName}</h3>
+        <h3 class="tool-group-title">${getIcon('tools')}<span>${tool.toolName}</span></h3>
         <div class="timeline">
           <div class="timeline-beam" aria-hidden="true"></div>
           ${tool.logs.map((log, idx) => `
@@ -34,7 +36,7 @@ export async function renderChangelog() {
                   <span class="version-tag">${log.version}</span>
                   <span class="version-date">${log.date}</span>
                 </div>
-                <span class="toggle-icon">▼</span>
+                <span class="toggle-icon">${getIcon('chevronDown')}</span>
               </div>
               <div class="timeline-body">
                 <ul class="details-list">

@@ -205,7 +205,10 @@ body.modal-open > footer {
 
 /* 操作按鈕：僅過渡背景色與陰影，避免 CSS transition 與 JS 磁吸物理位移打架 */
 .modal-action-btn {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   padding: 14px 24px;
   text-align: center;
@@ -221,9 +224,18 @@ body.modal-open > footer {
   box-sizing: border-box;
 }
 
+.modal-action-btn .ui-icon-arrow {
+  width: 18px;
+  height: 18px;
+}
+
 .modal-action-btn:hover:not(.disabled) {
   background-color: #009FB7;
   box-shadow: 0 10px 22px -6px rgba(0, 159, 183, 0.45);
+}
+
+.modal-action-btn:hover:not(.disabled) .ui-icon-arrow {
+  transform: translateX(4px);
 }
 
 .modal-action-btn.disabled {

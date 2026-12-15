@@ -96,7 +96,10 @@ textarea.form-control {
 }
 
 .category-option label {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   text-align: center;
   padding: 11px 12px;
   border: 1px solid #D1D5DB;
@@ -108,9 +111,18 @@ textarea.form-control {
   transition: all 0.2s ease;
 }
 
+.category-option label .ui-icon {
+  width: 20px;
+  height: 20px;
+}
+
 .category-option label:hover {
   border-color: rgba(0, 159, 183, 0.5);
   color: #009FB7;
+}
+
+.category-option label:hover .ui-icon {
+  transform: scale(1.1);
 }
 
 .category-option input[type="radio"]:checked + label {
@@ -226,11 +238,19 @@ textarea.form-control {
 }
 
 .response-message.error {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   background-color: rgba(254, 74, 73, 0.08);
   color: #DC2626;
   border: 1px solid rgba(254, 74, 73, 0.25);
   animation: messagePopIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.response-message .ui-icon {
+  width: 20px;
+  height: 20px;
 }
 
 @keyframes messagePopIn {
