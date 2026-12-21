@@ -1,15 +1,15 @@
 /**
- * 全站快捷指令搜尋面板模組 (Command Palette: Ctrl+K / Cmd+K)
- * 支援即時搜尋 tools.json 教學工具、鍵盤上下鍵導覽、快速開啟工具彈窗與站內無刷新空間轉場
+ * 全站教學工具搜尋面板模組 (支援即時關鍵字與快速分類搜尋、鍵盤上下鍵選擇與快速開啟工具彈窗)
  */
-import { openModal, openCustomModal } from './modal.js';
-import { navigateWithSpatialTransition } from './pageTransition.js';
+import { openModal } from './modal.js';
 import { getIcon } from './icons.js';
 
 let cachedTools = null;
 let isPaletteOpen = false;
 let selectedIndex = 0;
 let currentResults = [];
+
+const QUICK_KEYWORDS = ['數學', '國語', '音樂', '遊戲', '備課工具', '電子白板'];
 
 async function getToolsData() {
   if (cachedTools) return cachedTools;
@@ -19,7 +19,7 @@ async function getToolsData() {
     cachedTools = await res.json();
     return cachedTools;
   } catch (err) {
-    console.error('Command Palette 載入工具資料失敗：', err);
+    console.error('搜尋面板載入工具資料失敗：', err);
     return [];
   }
 }
@@ -28,7 +28,7 @@ export function initCommandPalette() {
   const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
   const shortcutLabel = isMac ? '⌘K' : 'Ctrl K';
 
-  // 1. 在導覽列植入極簡搜尋觸發膠囊
+  // 1. 在導覽列植入極簡搜尋按鈕
   const navLinks = document.getElementById('nav-links');
   if (navLinks && !document.getElementById('nav-cmd-trigger')) {
     const li = document.createElement('li');
@@ -52,33 +52,33 @@ export function initCommandPalette() {
 
   if (document.getElementById('cmd-palette-overlay')) return;
 
-  // 2. 建立快捷指令面板 DOM
+  // 2. 建立簡潔教學工具搜尋視窗 DOM
   const overlay = document.createElement('div');
   overlay.id = 'cmd-palette-overlay';
   overlay.className = 'cmd-overlay';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', '快捷搜尋與指令面板');
+  overlay.setAttribute('aria-label', '搜尋教學工具');
+
+  const quickChipsHtml = QUICK_KEYWORDS
+    .map((kw) => `<button type="button" class="cmd-quick-chip" data-keyword="${escapeHtml(kw)}">${escapeHtml(kw)}</button>`)
+    .join('');
 
   overlay.innerHTML = `
     <div class="cmd-dialog">
       <div class="cmd-input-wrapper">
-        <svg class="cmd-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="cmd-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.3-4.3"></path>
         </svg>
-        <input type="text" id="cmd-search-input" class="cmd-input" placeholder="搜尋教學工具名稱、功能或適用平台（如：數學、電子白板）..." autocomplete="off" spellcheck="false" />
-        <button type="button" id="cmd-esc-btn" class="cmd-esc-tag">ESC</button>
+        <input type="text" id="cmd-search-input" class="cmd-input" placeholder="搜尋教學工具（如：數學、音樂、計時、電子白板）" autocomplete="off" spellcheck="false" />
+        <button type="button" id="cmd-clear-btn" class="cmd-clear-btn" aria-label="清除搜尋文字" style="display: none;">清除</button>
+        <button type="button" id="cmd-close-btn" class="cmd-close-btn" aria-label="關閉搜尋視窗">&times;</button>
+      </div>
+      <div class="cmd-quick-bar" id="cmd-quick-bar" aria-label="常用關鍵字">
+        ${quickChipsHtml}
       </div>
       <div class="cmd-results" id="cmd-results-list"></div>
-      <div class="cmd-footer">
-        <div class="cmd-hints">
-          <span><kbd>↑</kbd><kbd>↓</kbd> 選擇</span>
-          <span><kbd>Enter</kbd> 開啟</span>
-          <span><kbd>Esc</kbd> 關閉</span>
-        </div>
-        <span class="cmd-brand-tip">奇老師快捷指令</span>
-      </div>
     </div>
   `;
 
@@ -86,53 +86,26 @@ export function initCommandPalette() {
 
   const input = document.getElementById('cmd-search-input');
   const resultsList = document.getElementById('cmd-results-list');
-  const escBtn = document.getElementById('cmd-esc-btn');
+  const closeBtn = document.getElementById('cmd-close-btn');
+  const clearBtn = document.getElementById('cmd-clear-btn');
+  const quickBar = document.getElementById('cmd-quick-bar');
+
+  const syncQuickChips = (query) => {
+    const trimmed = query.trim();
+    if (clearBtn) {
+      clearBtn.style.display = trimmed.length > 0 ? 'inline-flex' : 'none';
+    }
+    if (quickBar) {
+      quickBar.querySelectorAll('.cmd-quick-chip').forEach((chip) => {
+        chip.classList.toggle('is-active', chip.dataset.keyword === trimmed);
+      });
+    }
+  };
 
   const renderResults = async (query = '') => {
+    syncQuickChips(query);
     const tools = await getToolsData();
     const q = query.trim().toLowerCase();
-
-    const quickNavItems = [
-      {
-        type: 'nav',
-        id: 'nav-home',
-        title: '前往首頁',
-        subtitle: '瀏覽最新工具與全系列教學資源',
-        badge: '頁面',
-        action: () => navigateWithSpatialTransition('/')
-      },
-      {
-        type: 'nav',
-        id: 'nav-changelog',
-        title: '查看更新日誌',
-        subtitle: '檢視網站最新公告與各工具版本歷程',
-        badge: '頁面',
-        action: () => navigateWithSpatialTransition('/changelog')
-      },
-      {
-        type: 'nav',
-        id: 'nav-feedback',
-        title: '填寫意見回饋 / 新工具許願',
-        subtitle: '向奇老師提出功能建議或問題回報',
-        badge: '頁面',
-        action: () => navigateWithSpatialTransition('/feedback')
-      },
-      {
-        type: 'about',
-        id: 'nav-about',
-        title: '關於本站與作者介紹',
-        subtitle: '了解奇老師的資源教室創立初衷',
-        badge: '資訊',
-        action: () => {
-          const aboutBtn = document.getElementById('btn-about-me');
-          if (aboutBtn) {
-            aboutBtn.click();
-          } else {
-            openCustomModal('<div style="padding:2rem;text-align:center;"><h2>關於本站</h2><p>旨在教學工具共享的平台</p></div>');
-          }
-        }
-      }
-    ];
 
     const matchedTools = tools
       .filter((t) => {
@@ -149,84 +122,61 @@ export function initCommandPalette() {
         return haystack.includes(q);
       })
       .map((tool) => ({
-        type: 'tool',
         id: tool.id,
         title: tool.title,
-        subtitle: tool.description || '點擊查看工具細節與使用說明',
-        platforms: tool.platforms || [],
+        subtitle: tool.description || '點擊查看工具介紹與使用方式',
+        primaryCategory: (tool.categories && tool.categories[0]) || '',
         status: tool.status,
         thumb: tool.preview?.image || '',
         action: () => openModal(tool)
       }));
 
-    const matchedNavs = quickNavItems.filter((item) => {
-      if (!q) return true;
-      return `${item.title}${item.subtitle}`.toLowerCase().includes(q);
-    });
-
-    currentResults = [...matchedTools, ...matchedNavs];
+    currentResults = matchedTools;
     selectedIndex = 0;
 
     if (!currentResults.length) {
       resultsList.innerHTML = `
         <div class="cmd-empty">
-          找不到與「<strong>${escapeHtml(query)}</strong>」相符的工具或頁面
+          找不到與「<strong>${escapeHtml(query.trim())}</strong>」相符的教學工具
         </div>
       `;
       return;
     }
 
-    let html = '';
-    let globalIdx = 0;
+    const countLabel = q ? `找到 ${matchedTools.length} 款符合的工具` : `全部教學工具 (${matchedTools.length})`;
+    let html = `<div class="cmd-group-label">${countLabel}</div>`;
 
-    if (matchedTools.length > 0) {
-      html += `<div class="cmd-group-label">教學工具 (${matchedTools.length})</div>`;
-      matchedTools.forEach((item) => {
-        const isActive = globalIdx === selectedIndex ? 'is-selected' : '';
-        const statusTag =
-          item.status === 'maintenance'
-            ? '<span class="cmd-status-pill is-maint">維護中</span>'
-            : item.status === 'coming_soon'
-            ? '<span class="cmd-status-pill is-soon">即將推出</span>'
-            : '';
+    matchedTools.forEach((item, idx) => {
+      const isActive = idx === selectedIndex ? 'is-selected' : '';
+      const statusTag =
+        item.status === 'maintenance'
+          ? '<span class="cmd-status-pill is-maint">維護中</span>'
+          : item.status === 'coming_soon'
+          ? '<span class="cmd-status-pill is-soon">即將推出</span>'
+          : '';
 
-        html += `
-          <div class="cmd-item ${isActive}" data-cmd-idx="${globalIdx}">
-            ${item.thumb ? `<img src="${item.thumb}" alt="" class="cmd-item-thumb" />` : `<div class="cmd-item-icon">${getIcon('toolbox')}</div>`}
-            <div class="cmd-item-info">
-              <div class="cmd-item-title-row">
-                <span class="cmd-item-title">${escapeHtml(item.title)}</span>${statusTag}
-              </div>
-              <div class="cmd-item-sub">${escapeHtml(item.subtitle)}</div>
+      const categoryTag = item.primaryCategory
+        ? `<span class="cmd-item-category">${escapeHtml(item.primaryCategory)}</span>`
+        : '';
+
+      html += `
+        <div class="cmd-item ${isActive}" data-cmd-idx="${idx}">
+          ${item.thumb ? `<img src="${item.thumb}" alt="" class="cmd-item-thumb" loading="lazy" decoding="async" />` : `<div class="cmd-item-icon">${getIcon('toolbox')}</div>`}
+          <div class="cmd-item-info">
+            <div class="cmd-item-title-row">
+              <span class="cmd-item-title">${escapeHtml(item.title)}</span>${statusTag}
             </div>
-            <div class="cmd-item-tags">
-              ${item.platforms.slice(0, 2).map((p) => `<span>${escapeHtml(p)}</span>`).join('')}
-            </div>
+            <div class="cmd-item-sub">${escapeHtml(item.subtitle)}</div>
           </div>
-        `;
-        globalIdx++;
-      });
-    }
-
-    if (matchedNavs.length > 0) {
-      html += `<div class="cmd-group-label">快速導覽</div>`;
-      matchedNavs.forEach((item) => {
-        const isActive = globalIdx === selectedIndex ? 'is-selected' : '';
-        html += `
-          <div class="cmd-item ${isActive}" data-cmd-idx="${globalIdx}">
-            <div class="cmd-item-icon">${getIcon('arrowRight')}</div>
-            <div class="cmd-item-info">
-              <div class="cmd-item-title-row">
-                <span class="cmd-item-title">${escapeHtml(item.title)}</span>
-              </div>
-              <div class="cmd-item-sub">${escapeHtml(item.subtitle)}</div>
-            </div>
-            <div class="cmd-item-tags"><span>${item.badge}</span></div>
+          <div class="cmd-item-meta">
+            ${categoryTag}
+            <svg class="cmd-item-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 18 6-6-6-6"></path>
+            </svg>
           </div>
-        `;
-        globalIdx++;
-      });
-    }
+        </div>
+      `;
+    });
 
     resultsList.innerHTML = html;
 
@@ -291,6 +241,25 @@ export function initCommandPalette() {
     renderResults(e.target.value);
   });
 
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      renderResults('');
+      input.focus();
+    });
+  }
+
+  if (quickBar) {
+    quickBar.addEventListener('click', (e) => {
+      const chip = e.target.closest('.cmd-quick-chip');
+      if (!chip) return;
+      const kw = chip.dataset.keyword || '';
+      input.value = input.value.trim() === kw ? '' : kw;
+      renderResults(input.value);
+      input.focus();
+    });
+  }
+
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -313,7 +282,7 @@ export function initCommandPalette() {
     }
   });
 
-  escBtn.addEventListener('click', closeCommandPalette);
+  closeBtn.addEventListener('click', closeCommandPalette);
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) closeCommandPalette();
   });
