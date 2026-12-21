@@ -110,6 +110,18 @@
           </div>
         </div>
 
+        <!-- 相關工具選擇（連動 data/tools.json，僅 Bug 回報 / 其他建議時開放） -->
+        <div class="form-group tool-select-group is-disabled" id="tool-select-group">
+          <label for="feedback-tool">
+            回饋工具
+            <span class="required" id="tool-required-mark" style="display: none;">*</span>
+            <span class="field-hint" id="tool-field-hint">（選擇「Bug 回報」或「其他建議」時開放選擇）</span>
+          </label>
+          <select id="feedback-tool" name="tool" class="form-control form-select" disabled>
+            <option value="">載入工具清單中...</option>
+          </select>
+        </div>
+
         <!-- 姓名與 Email (可選填，支援匿名) -->
         <div class="form-group">
           <label for="user-name">您的稱呼 (可匿名)</label>

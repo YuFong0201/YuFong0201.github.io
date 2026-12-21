@@ -4,8 +4,91 @@ export function initFeedbackForm() {
   const form = document.getElementById('feedback-form');
   const responseMsg = document.getElementById('response-message');
   const submitBtn = document.getElementById('submit-btn');
+  const toolSelect = document.getElementById('feedback-tool');
+  const toolSelectGroup = document.getElementById('tool-select-group');
+  const toolHint = document.getElementById('tool-field-hint');
+  const toolRequiredMark = document.getElementById('tool-required-mark');
+  const categoryInputs = form ? Array.from(form.querySelectorAll('input[name="category"]')) : [];
 
   if (!form || !submitBtn) return;
+
+  // 從 data/tools.json 動態載入工具選項，未來新增工具時自動同步
+  const loadToolsIntoSelect = async () => {
+    if (!toolSelect) return;
+    try {
+      const res = await fetch('data/tools.json');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const tools = await res.json();
+
+      const fragment = document.createDocumentFragment();
+      const placeholderOpt = document.createElement('option');
+      placeholderOpt.value = '';
+      placeholderOpt.textContent = '請選擇要回饋的工具';
+      fragment.appendChild(placeholderOpt);
+
+      if (Array.isArray(tools)) {
+        tools.forEach((tool) => {
+          if (!tool || !tool.title) return;
+          const opt = document.createElement('option');
+          opt.value = tool.title;
+          opt.textContent = tool.version ? `${tool.title}（${tool.version}）` : tool.title;
+          fragment.appendChild(opt);
+        });
+      }
+
+      const generalOpt = document.createElement('option');
+      generalOpt.value = '網站整體 / 其他';
+      generalOpt.textContent = '網站整體 / 其他';
+      fragment.appendChild(generalOpt);
+
+      toolSelect.innerHTML = '';
+      toolSelect.appendChild(fragment);
+    } catch (err) {
+      console.warn('無法載入 tools.json 工具選單：', err);
+      toolSelect.innerHTML = `
+        <option value="">請選擇要回饋的工具</option>
+        <option value="網站整體 / 其他">網站整體 / 其他</option>
+      `;
+    }
+  };
+
+  // 僅在「Bug回報」或「其他建議」時開放點選工具選單
+  const syncToolSelectState = () => {
+    if (!toolSelect) return;
+    const selectedCategory = form.querySelector('input[name="category"]:checked')?.value || '';
+    const isEnabled = selectedCategory === 'Bug回報' || selectedCategory === '其他建議';
+    const isBugReport = selectedCategory === 'Bug回報';
+
+    toolSelect.disabled = !isEnabled;
+    toolSelect.required = isBugReport;
+
+    if (!isEnabled) {
+      toolSelect.value = '';
+    }
+
+    if (toolSelectGroup) {
+      toolSelectGroup.classList.toggle('is-disabled', !isEnabled);
+    }
+    if (toolRequiredMark) {
+      toolRequiredMark.style.display = isBugReport ? 'inline' : 'none';
+    }
+    if (toolHint) {
+      if (!isEnabled) {
+        toolHint.textContent = '（選擇「Bug 回報」或「其他建議」時開放選擇）';
+      } else if (isBugReport) {
+        toolHint.textContent = '（請選擇發生問題的工具）';
+      } else {
+        toolHint.textContent = '（可選擇想建議的特定工具，非必填）';
+      }
+    }
+  };
+
+  categoryInputs.forEach((input) => {
+    input.addEventListener('change', syncToolSelectState);
+  });
+
+  loadToolsIntoSelect();
+  syncToolSelectState();
 
   const planeSvg = `
     <span class="submit-btn-icon" aria-hidden="true">
@@ -56,6 +139,7 @@ export function initFeedbackForm() {
         responseMsg.className = 'response-message success';
         responseMsg.textContent = '感謝您的寶貴意見與許願！奇老師收到後會盡快評估與回覆。';
         form.reset();
+        syncToolSelectState();
 
         // 2.6 秒後平滑恢復為預設按鈕狀態，方便再次填寫
         setTimeout(() => {

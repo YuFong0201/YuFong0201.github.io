@@ -78,8 +78,8 @@
     "version": "V1.1.0",
     "updatedAt": "2026-12-19",
     "description": "國小數學迷思資料檢索工具",
-    "categories": ["教學工具"],
-    "platforms": ["電子白板 (推薦)", "電腦", "平板"],
+    "categories": ["數學","備課工具" ],
+    "platforms": ["電腦", "平板","手機"],
     "preview": {
       "image": "assets/images/previews/Mathearch.webp",
       "video": ""
