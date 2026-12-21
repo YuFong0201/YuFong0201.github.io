@@ -217,6 +217,7 @@ function initSmartPrefetcher() {
   document.addEventListener(
     'pointerenter',
     (e) => {
+      if (!(e.target instanceof Element)) return;
       const link = e.target.closest('a');
       if (link) warmUpRoute(link.getAttribute('href'));
     },
@@ -226,6 +227,7 @@ function initSmartPrefetcher() {
   document.addEventListener(
     'touchstart',
     (e) => {
+      if (!(e.target instanceof Element)) return;
       const link = e.target.closest('a');
       if (link) warmUpRoute(link.getAttribute('href'));
     },
@@ -470,6 +472,7 @@ export function initPageTransition() {
 
   // 攔截全站站內 <a> 連結點擊並擷取精準點擊座標
   document.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element)) return;
     const link = e.target.closest('a');
     if (!link) return;
 

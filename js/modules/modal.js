@@ -1,11 +1,12 @@
 /**
- * Modal Module (彈窗控制模組 - 支援全卡片多層次 View Transitions 共享元素空間形變 + Microsoft Store 徽章自適應縮放)
+ * Modal Module (彈窗控制模組 - 純 GPU 卡片座標平滑彈出/縮回動畫 + Microsoft Store 徽章自適應縮放)
  */
 import { initMagneticButtons } from './microInteractions.js';
 import { getIcon } from './icons.js';
 
 let activeSourceElement = null;
-let isTransitioning = false;
+let closeTimer = null;
+let videoStartTimer = null;
 let badgeResizeObserver = null;
 
 /**
@@ -40,7 +41,7 @@ function setupMsStoreBadgeAutoFit(containerRoot) {
 
     // 暫時還原 scale(1) 量測 Shadow DOM 渲染後的真實寬高
     badge.style.transform = 'scale(1)';
-const rect = badge.getBoundingClientRect();
+    const rect = badge.getBoundingClientRect();
     const naturalW = rect.width || badge.offsetWidth || 375;
     const naturalH = rect.height || badge.offsetHeight || 135;
 
@@ -71,49 +72,46 @@ const rect = badge.getBoundingClientRect();
 }
 
 /**
- * 依據傳入的來源元素（整張 .bento-card 或單純的 Hero 預覽框）綁定或清除對應的 viewTransitionName
+ * 計算由來源卡片中心指向 Modal 中心的純 GPU 位移與縮放起點（克制位移避免長距離飛躍感）
  */
-function applySourceTransitionNames(sourceEl, enable) {
-  if (!sourceEl) return;
-
-  const isFullCard = sourceEl.classList.contains('bento-card');
-  if (isFullCard) {
-    sourceEl.style.viewTransitionName = enable ? 'active-tool-card' : '';
-    const preview = sourceEl.querySelector('.preview-wrapper');
-    const title = sourceEl.querySelector('.card-title');
-    const platforms = sourceEl.querySelector('.platform-icons');
-
-    if (preview) preview.style.viewTransitionName = enable ? 'active-tool-preview' : '';
-    if (title) title.style.viewTransitionName = enable ? 'active-tool-title' : '';
-    if (platforms) platforms.style.viewTransitionName = enable ? 'active-tool-platforms' : '';
-  } else {
-    sourceEl.style.viewTransitionName = enable ? 'active-tool-preview' : '';
+function computeCardOriginTransform(modalCard, sourceEl) {
+  if (!modalCard || !sourceEl || !document.body.contains(sourceEl)) {
+    return 'translate3d(0, 20px, 0) scale(0.93)';
   }
+
+  const sourceRect = sourceEl.getBoundingClientRect();
+  if (sourceRect.width <= 0 || sourceRect.height <= 0) {
+    return 'translate3d(0, 20px, 0) scale(0.93)';
+  }
+
+  const modalRect = modalCard.getBoundingClientRect();
+  const sourceCenterX = sourceRect.left + sourceRect.width / 2;
+  const sourceCenterY = sourceRect.top + sourceRect.height / 2;
+  const modalCenterX = modalRect.left + modalRect.width / 2;
+  const modalCenterY = modalRect.top + modalRect.height / 2;
+
+  const dx = (sourceCenterX - modalCenterX) * 0.55;
+  const dy = (sourceCenterY - modalCenterY) * 0.55;
+  const rawScale = modalRect.width > 0 ? sourceRect.width / modalRect.width : 0.85;
+  const scale = Math.max(0.76, Math.min(0.92, rawScale));
+
+  return `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
 }
 
 /**
- * 綁定或清除目標 Modal 內對應層級的 viewTransitionName
+ * 停止並釋放彈窗內的預覽影片，避免關閉時佔用解碼或觸發網路中止錯誤
  */
-function applyModalTransitionNames(modal, hasFullCardSource, enable) {
+function pauseModalVideos(modal) {
+  clearTimeout(videoStartTimer);
+  videoStartTimer = null;
   if (!modal) return;
-
-  const modalCard = modal.querySelector('.modal-card');
-  const modalPreview = modal.querySelector('.modal-preview');
-  const modalTitle = modal.querySelector('.modal-title');
-  const modalPlatforms = modal.querySelector('.modal-platforms');
-
-  if (modalCard) {
-    modalCard.style.viewTransitionName = enable && hasFullCardSource ? 'active-tool-card' : '';
-  }
-  if (modalPreview) {
-    modalPreview.style.viewTransitionName = enable ? 'active-tool-preview' : '';
-  }
-  if (modalTitle) {
-    modalTitle.style.viewTransitionName = enable && hasFullCardSource ? 'active-tool-title' : '';
-  }
-  if (modalPlatforms) {
-    modalPlatforms.style.viewTransitionName = enable && hasFullCardSource ? 'active-tool-platforms' : '';
-  }
+  modal.querySelectorAll('video').forEach((v) => {
+    try {
+      v.pause();
+    } catch {
+      // 忽略暫停例外
+    }
+  });
 }
 
 export function initModal() {
@@ -141,111 +139,93 @@ export function initModal() {
 
 export function closeModal() {
   const modal = document.getElementById('tool-modal');
-  if (!modal || isTransitioning) return;
+  const modalCard = modal?.querySelector('.modal-card');
+  if (!modal || modal.style.display === 'none') return;
+
+  clearTimeout(closeTimer);
+  pauseModalVideos(modal);
 
   if (badgeResizeObserver) {
     badgeResizeObserver.disconnect();
     badgeResizeObserver = null;
   }
 
-  const modalPreview = modal.querySelector('.modal-preview');
-  const canUseViewTransition =
-    typeof document.startViewTransition === 'function' &&
-    activeSourceElement &&
-    document.body.contains(activeSourceElement) &&
-    modalPreview;
+  const sourceEl = activeSourceElement;
+  activeSourceElement = null;
 
-  if (canUseViewTransition) {
-    isTransitioning = true;
-    const sourceEl = activeSourceElement;
-    const isFullCard = sourceEl.classList.contains('bento-card');
-    activeSourceElement = null;
+  if (modalCard) {
+    // 計算縮回目標方向（先確保量測的是自然居中位置）
+    modalCard.style.transition = 'none';
+    modalCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    const exitTransform = computeCardOriginTransform(modalCard, sourceEl);
+    void modalCard.offsetWidth;
 
-    document.documentElement.classList.add('is-vt-morphing');
-    applyModalTransitionNames(modal, isFullCard, true);
-
-    const transition = document.startViewTransition(() => {
-      applyModalTransitionNames(modal, isFullCard, false);
-      applySourceTransitionNames(sourceEl, true);
-
-      modal.classList.remove('active');
-      document.body.classList.remove('modal-open');
-      modal.style.display = 'none';
-    });
-
-    transition.finished.finally(() => {
-      applySourceTransitionNames(sourceEl, false);
-      document.documentElement.classList.remove('is-vt-morphing');
-      isTransitioning = false;
-    });
-    return;
+    modalCard.style.transition = 'transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease';
+    modalCard.style.transform = exitTransform;
+    modalCard.style.opacity = '0';
   }
 
-  activeSourceElement = null;
   modal.classList.remove('active');
   document.body.classList.remove('modal-open');
 
-  setTimeout(() => {
+  closeTimer = setTimeout(() => {
     modal.style.display = 'none';
-  }, 240);
+    if (modalCard) {
+      modalCard.style.transition = '';
+      modalCard.style.transform = '';
+      modalCard.style.opacity = '';
+    }
+  }, 250);
 }
 
 export function openCustomModal(htmlContent, sourceElement = null) {
   const modal = document.getElementById('tool-modal');
   const modalBody = document.getElementById('modal-body');
-  if (!modal || !modalBody || isTransitioning) return;
+  const modalCard = modal?.querySelector('.modal-card');
+  if (!modal || !modalBody || !modalCard) return;
+
+  clearTimeout(closeTimer);
+  pauseModalVideos(modal);
 
   if (modal.parentElement !== document.body) {
     document.body.appendChild(modal);
   }
 
-  const canUseViewTransition =
-    typeof document.startViewTransition === 'function' &&
-    sourceElement &&
-    document.body.contains(sourceElement);
-
-  if (canUseViewTransition) {
-    isTransitioning = true;
-    activeSourceElement = sourceElement;
-    const isFullCard = sourceElement.classList.contains('bento-card');
-
-    document.documentElement.classList.add('is-vt-morphing');
-    applySourceTransitionNames(sourceElement, true);
-
-    const transition = document.startViewTransition(() => {
-      applySourceTransitionNames(sourceElement, false);
-
-      modalBody.innerHTML = htmlContent;
-      applyModalTransitionNames(modal, isFullCard, true);
-
-      modal.style.display = 'flex';
-      modal.classList.add('active');
-      document.body.classList.add('modal-open');
-      initMagneticButtons(modalBody);
-      setupMsStoreBadgeAutoFit(modalBody);
-    });
-
-    transition.finished.finally(() => {
-      applyModalTransitionNames(modal, isFullCard, false);
-      document.documentElement.classList.remove('is-vt-morphing');
-      isTransitioning = false;
-      setupMsStoreBadgeAutoFit(modalBody);
-    });
-    return;
-  }
-
-  activeSourceElement = null;
+  activeSourceElement = sourceElement;
   modalBody.innerHTML = htmlContent;
+
+  // 先以無過渡的自然居中狀態量測目標座標，再設定從點擊圖卡出發的 GPU 起點
+  modal.classList.remove('active');
   modal.style.display = 'flex';
+  modalCard.style.transition = 'none';
+  modalCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
+  modalCard.style.opacity = '0';
+
+  const enterTransform = computeCardOriginTransform(modalCard, sourceElement);
+  modalCard.style.transform = enterTransform;
+  void modalCard.offsetWidth;
+
+  // 啟動同步的純 GPU 展開動畫（遮罩、卡片、關閉按鈕 100% 同步進場）
+  modalCard.style.transition = 'transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease-out';
+  modalCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
+  modalCard.style.opacity = '1';
+  modal.classList.add('active');
+  document.body.classList.add('modal-open');
 
   initMagneticButtons(modalBody);
   setupMsStoreBadgeAutoFit(modalBody);
 
-  requestAnimationFrame(() => {
-    modal.classList.add('active');
-    document.body.classList.add('modal-open');
-    setupMsStoreBadgeAutoFit(modalBody);
-  });
+  // 等展開動畫大致穩定後再啟動預覽影片，避免首幀解碼影片造成卡頓
+  const previewVideo = modalBody.querySelector('.modal-preview video');
+  if (previewVideo) {
+    videoStartTimer = setTimeout(() => {
+      if (!modal.classList.contains('active')) return;
+      const playPromise = previewVideo.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    }, 260);
+  }
 }
 
 /**
@@ -287,8 +267,8 @@ export function openModal(tool, sourceElement = null) {
   const contentHtml = `
     ${tool.preview ? `
       <div class="modal-preview">
-        <img src="${tool.preview.image}" alt="${tool.title}" />
-        ${tool.preview.video ? `<video src="${tool.preview.video}" autoplay loop muted playsinline></video>` : ''}
+        <img src="${tool.preview.image}" alt="${tool.title}" decoding="async" />
+        ${tool.preview.video ? `<video src="${tool.preview.video}" loop muted playsinline preload="metadata"></video>` : ''}
       </div>
     ` : ''}
 

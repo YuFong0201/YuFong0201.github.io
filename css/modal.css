@@ -1,24 +1,11 @@
 /* ==========================================================================
-   Modal 工具預覽彈窗專用樣式 (含背景景深縮放特效，無外圈流光框)
+   Modal 工具預覽彈窗專用樣式 (純 GPU 單層遮罩 + 卡片座標流暢展開/縮回)
    ========================================================================== */
 
-/* 背景頁面元素景深過渡準備 */
-body > header,
-body > main,
-body > section,
-body > footer {
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              filter 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  transform-origin: center top;
-}
-
-/* 當 Modal 彈窗開啟時，背景主畫面優雅向後景深縮放 */
 body.modal-open > header,
 body.modal-open > main,
 body.modal-open > section,
 body.modal-open > footer {
-  transform: scale(0.972);
-  filter: blur(2.5px) brightness(0.96);
   pointer-events: none;
 }
 
@@ -28,9 +15,9 @@ body.modal-open > footer {
   width: 100vw !important;
   height: 100vh !important;
   height: 100dvh !important;
-  background-color: rgba(17, 24, 39, 0.65);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background-color: rgba(17, 24, 39, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   z-index: 999999 !important;
 
   display: none; /* 由 JS 切換為 flex */
@@ -41,7 +28,8 @@ body.modal-open > footer {
   box-sizing: border-box;
 
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.24s ease-out;
+  will-change: opacity;
 }
 
 /* 顯示狀態 (.active) */
@@ -64,14 +52,7 @@ body.modal-open > footer {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(17, 24, 39, 0.06);
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-
-  transform: translateY(18px) scale(0.95);
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.modal-overlay.active .modal-content,
-.modal-overlay.active .modal-card {
-  transform: translateY(0) scale(1);
+  will-change: transform, opacity;
 }
 
 /* 關閉按鈕（符合電子白板 48px+ 觸控邊界規範） */
@@ -152,27 +133,23 @@ body.modal-open > footer {
   width: fit-content;
 }
 
-/* 工具類型標籤（半透明磨砂珊瑚紅，無外框） */
+/* 工具類型標籤（純淨半透明珊瑚紅，無外框） */
 .modal-category-badge {
   font-size: 0.75rem;
   font-weight: 800;
   color: #E11D48;
   background: rgba(254, 74, 73, 0.1);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   border: none;
   padding: 4px 10px;
   border-radius: 50px;
 }
 
-/* 載具平台標籤（半透明磨砂湖水藍，無外框） */
+/* 載具平台標籤（純淨半透明湖水藍，無外框） */
 .modal-platform-badge {
   font-size: 0.75rem;
   font-weight: 700;
   color: #009FB7;
   background: rgba(0, 159, 183, 0.09);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   border: none;
   padding: 4px 10px;
   border-radius: 50px;
@@ -297,73 +274,6 @@ body.modal-open > footer {
     width: 44px;
     height: 44px;
   }
-}
-
-/* ==========================================================================
-   原生 View Transitions API 全卡片多層次空間形變動畫設定
-   (卡片外框 + 預覽影片 + 標題 + 平台標籤 四層同步展開/收合)
-   ========================================================================== */
-html.is-vt-morphing .modal-overlay,
-html.is-vt-morphing .modal-content,
-html.is-vt-morphing .modal-card {
-  transition: none !important;
-}
-
-/* 1. 白色圓角卡片外框層（最底層容器） */
-::view-transition-group(active-tool-card) {
-  animation-duration: 0.44s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 1000000;
-}
-
-::view-transition-old(active-tool-card),
-::view-transition-new(active-tool-card) {
-  border-radius: 24px;
-  overflow: hidden;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.32);
-}
-
-/* 2. 預覽影片 / 縮圖層 */
-::view-transition-group(active-tool-preview) {
-  animation-duration: 0.44s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 1000001;
-}
-
-::view-transition-old(active-tool-preview),
-::view-transition-new(active-tool-preview) {
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
-  overflow: hidden;
-  object-fit: cover;
-}
-
-/* 3. 平台標籤膠囊層（維持自然寬高比例，不拉伸變形） */
-::view-transition-group(active-tool-platforms) {
-  animation-duration: 0.44s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 1000002;
-}
-
-::view-transition-old(active-tool-platforms),
-::view-transition-new(active-tool-platforms) {
-  height: 100%;
-  width: auto;
-  object-fit: contain;
-}
-
-/* 4. 工具標題文字層（最前景層，平滑飛移並放大） */
-::view-transition-group(active-tool-title) {
-  animation-duration: 0.44s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 1000003;
-}
-
-::view-transition-old(active-tool-title),
-::view-transition-new(active-tool-title) {
-  height: 100%;
-  width: auto;
-  object-fit: contain;
 }
 
 /* ==========================================================================
