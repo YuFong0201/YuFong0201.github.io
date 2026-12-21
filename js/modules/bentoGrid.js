@@ -130,8 +130,8 @@ function buildCardHtml(tool, index) {
          data-platforms="${platformsAttr}">
       ${statusBadge}
       <div class="preview-wrapper">
-        <img src="${escapeHtml(tool.preview?.image || 'assets/images/previews/default.jpg')}" alt="${escapeHtml(tool.title)}" class="preview-img" />
-        ${tool.preview?.video ? `<video src="${escapeHtml(tool.preview.video)}" loop muted playsinline class="preview-video"></video>` : ''}
+        <img src="${escapeHtml(tool.preview?.image || 'assets/images/previews/default.jpg')}" alt="${escapeHtml(tool.title)}" class="preview-img" loading="lazy" decoding="async" />
+        ${tool.preview?.video ? `<video src="${escapeHtml(tool.preview.video)}" loop muted playsinline preload="none" class="preview-video"></video>` : ''}
       </div>
       <div class="card-content">
         <div class="platform-icons">
