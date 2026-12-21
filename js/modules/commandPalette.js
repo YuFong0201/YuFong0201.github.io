@@ -99,7 +99,7 @@ export function initCommandPalette() {
         title: '前往首頁',
         subtitle: '瀏覽最新工具與全系列教學資源',
         badge: '頁面',
-        action: () => navigateWithSpatialTransition('index.html')
+        action: () => navigateWithSpatialTransition('/')
       },
       {
         type: 'nav',
@@ -107,7 +107,7 @@ export function initCommandPalette() {
         title: '查看更新日誌',
         subtitle: '檢視網站最新公告與各工具版本歷程',
         badge: '頁面',
-        action: () => navigateWithSpatialTransition('changelog.html')
+        action: () => navigateWithSpatialTransition('/changelog')
       },
       {
         type: 'nav',
@@ -115,7 +115,7 @@ export function initCommandPalette() {
         title: '填寫意見回饋 / 新工具許願',
         subtitle: '向奇老師提出功能建議或問題回報',
         badge: '頁面',
-        action: () => navigateWithSpatialTransition('feedback.html')
+        action: () => navigateWithSpatialTransition('/feedback')
       },
       {
         type: 'about',

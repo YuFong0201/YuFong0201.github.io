@@ -79,33 +79,40 @@ function createScrollProgressRing(getLenis) {
 
 /**
  * Hero 視差景深滾動計算 (Parallax Depth Scroll)
+ * 離開可視範圍後停止寫入，且不再覆寫由 CSS 動畫控制的背景流光 transform
  */
+let isHeroOutOfView = false;
 function updateHeroParallax(scrollY) {
   const heroWrapper = document.querySelector('.hero-wrapper');
   const heroWindow = document.getElementById('hero-reveal-window');
-  const heroBadge = document.querySelector('.hero-badge-tag');
-  const scrollCue = document.getElementById('hero-scroll-cue');
-  const glow1 = document.querySelector('.hero-glow-1');
-  const glow2 = document.querySelector('.hero-glow-2');
-
   if (!heroWrapper || !heroWindow) return;
 
   const heroHeight = heroWrapper.offsetHeight || window.innerHeight;
+  if (scrollY > heroHeight + 80) {
+    if (isHeroOutOfView) return;
+    isHeroOutOfView = true;
+  } else {
+    isHeroOutOfView = false;
+  }
+
+  const heroBadge = document.querySelector('.hero-badge-tag');
+  const scrollCue = document.getElementById('hero-scroll-cue');
+
   const progress = Math.min(Math.max(scrollY / heroHeight, 0), 1);
 
   const scale = 1 - progress * 0.06;
   const translateY = scrollY * 0.18;
   const opacity = 1 - progress * 0.65;
 
-  heroWindow.style.transform = `translate3d(0, ${translateY}px, 0) scale(${scale})`; heroWindow.style.opacity = opacity;  if (heroBadge) { heroBadge.style.transform = `translate3d(0, ${scrollY * 0.1}px, 0)`;
-    heroBadge.style.opacity = Math.max(1 - progress * 1.6, 0);
+  heroWindow.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+  heroWindow.style.opacity = opacity.toFixed(3);
+
+  if (heroBadge) {
+    heroBadge.style.transform = `translate3d(0, ${(scrollY * 0.1).toFixed(1)}px, 0)`;
+    heroBadge.style.opacity = Math.max(1 - progress * 1.6, 0).toFixed(3);
   }
   if (scrollCue) {
-    scrollCue.style.opacity = Math.max(1 - progress * 2.5, 0);
-  }
-
-  if (glow1) {
-    glow1.style.transform = `translate3d(0, ${-scrollY * 0.25}px, 0)`; } if (glow2) { glow2.style.transform = `translate3d(0, ${scrollY * 0.22}px, 0)`;
+    scrollCue.style.opacity = Math.max(1 - progress * 2.5, 0).toFixed(3);
   }
 }
 
@@ -260,13 +267,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     aboutBtn.addEventListener('click', () => {
       openCustomModal(`
         <div style="padding: 2rem 1.5rem; text-align: center;">
-          <img src="assets/images/logo.png" alt="奇老師" style="width: 72px; height: 72px; border-radius: 18px; margin-bottom: 1rem; box-shadow: 0 8px 20px rgba(0,0,0,0.08);">
+          <img src="assets/images/logo.webp" alt="奇老師" width="72" height="72" style="width: 72px; height: 72px; border-radius: 18px; margin-bottom: 1rem; box-shadow: 0 8px 20px rgba(0,0,0,0.08);">
           <h2 style="margin: 0 0 0.5rem 0; font-size: 1.5rem; color: #111827;">關於本站</h2>
           <p style="color: #009FB7; font-weight: 700; font-size: 0.95rem; margin: 0 0 1.25rem 0;">旨在教學工具共享的平台</p>
           <p style="color: #4B5563; line-height: 1.75; font-size: 1rem; text-align: left; max-width: 480px; margin: 0 auto 1.5rem auto;">
             作者為現任國小特教老師，興趣是在課餘時間製作各種自己在教學上會用到的工具，也希望能幫助其他老師們在教學現場更輕鬆、學生學習更投入。如果你有任何關於新工具的點子或改進建議，歡迎隨時透過「意見回饋」告訴我！
           </p>
-          <a href="feedback.html" class="modal-action-btn" style="display: inline-block; width: auto; padding: 10px 28px;">前往意見回饋</a>
+          <a href="/feedback" class="modal-action-btn" style="display: inline-block; width: auto; padding: 10px 28px;">前往意見回饋</a>
         </div>
       `);
     });

@@ -423,21 +423,9 @@ function initFilterController(totalCount) {
       window.dispatchEvent(new Event('resize'));
     };
 
-    // 4. PLAY：明確指定 [起點, 終點] 執行絲滑空間滑動與新卡片交錯浮現
-    if (window.anime && (movingItems.length > 0 || enteringCards.length > 0 || startGridHeight !== endGridHeight)) {
+    // 4. PLAY：純 GPU transform/opacity 動畫（避免對 grid 做 height 動畫造成每幀整頁 Reflow）
+    if (window.anime && (movingItems.length > 0 || enteringCards.length > 0)) {
       const tasks = [];
-
-      if (startGridHeight !== endGridHeight) {
-        grid.style.height = `${startGridHeight}px`;
-        tasks.push(
-          window.anime({
-            targets: grid,
-            height: [startGridHeight, endGridHeight],
-            duration: 460,
-            easing: 'cubicBezier(0.22, 1, 0.36, 1)'
-          }).finished
-        );
-      }
 
       movingItems.forEach(({ card, deltaX, deltaY }, idx) => {
         card.style.zIndex = '2';
@@ -508,39 +496,65 @@ function initFilterController(totalCount) {
 
 /**
  * 游標聚光燈光暈邊框追蹤 (Spotlight Glow Border)
+ * 僅更新滑鼠半徑內的鄰近卡片，並將讀/寫分離避免 Layout Thrashing
  */
 function initSpotlightEffect() {
   const grid = document.getElementById('bento-grid');
-  const cards = document.querySelectorAll('.bento-card');
+  const cards = Array.from(document.querySelectorAll('.bento-card'));
   if (!grid || !cards.length) return;
 
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
   let rafId = null;
+  const litCards = new Set();
+  const SPOTLIGHT_RANGE = 460;
 
   grid.addEventListener('mousemove', (e) => {
     if (grid.classList.contains('is-filtering')) return;
-    if (rafId) cancelAnimationFrame(rafId);
+    if (rafId) return;
+
+    const clientX = e.clientX;
+    const clientY = e.clientY;
 
     rafId = requestAnimationFrame(() => {
-      cards.forEach(card => {
-        if (card.classList.contains('is-filtered-out')) return;
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
+      rafId = null;
 
-        card.style.setProperty('--mouse-x', `${x}px`);
-        card.style.setProperty('--mouse-y', `${y}px`);
-        card.style.setProperty('--spotlight-opacity', '1');
-      });
+      // 集中讀取可視卡片座標
+      const rects = [];
+      for (const card of cards) {
+        if (card.classList.contains('is-filtered-out')) continue;
+        rects.push({ card, rect: card.getBoundingClientRect() });
+      }
+
+      // 集中寫入：只更新距離游標 460px 內的卡片
+      for (const { card, rect } of rects) {
+        const dx = Math.max(rect.left - clientX, 0, clientX - rect.right);
+        const dy = Math.max(rect.top - clientY, 0, clientY - rect.bottom);
+
+        if (dx <= SPOTLIGHT_RANGE && dy <= SPOTLIGHT_RANGE) {
+          card.style.setProperty('--mouse-x', `${(clientX - rect.left).toFixed(1)}px`);
+          card.style.setProperty('--mouse-y', `${(clientY - rect.top).toFixed(1)}px`);
+          if (!litCards.has(card)) {
+            card.style.setProperty('--spotlight-opacity', '1');
+            litCards.add(card);
+          }
+        } else if (litCards.has(card)) {
+          card.style.setProperty('--spotlight-opacity', '0');
+          litCards.delete(card);
+        }
+      }
     });
   }, { passive: true });
 
   grid.addEventListener('mouseleave', () => {
-    if (rafId) cancelAnimationFrame(rafId);
-    cards.forEach(card => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    litCards.forEach((card) => {
       card.style.setProperty('--spotlight-opacity', '0');
     });
+    litCards.clear();
   });
 }
 

@@ -10,7 +10,7 @@
     "categories": ["教學工具", "遊戲"],
     "platforms": ["電子白板","電腦"],
     "preview": {
-      "image": "assets/images/previews/Qi-class-pet.png",
+      "image": "assets/images/previews/Qi-class-pet.webp",
       "video": "assets/videos/previews/qi-class-pet-promo.mp4"
     },
     "type": "external",
@@ -34,7 +34,7 @@
     "categories": ["數學", "備課工具"],
     "platforms": ["電腦"],
     "preview": {
-      "image": "assets/images/previews/Unlimited-Math-Problem-Bank.png",
+      "image": "assets/images/previews/Unlimited-Math-Problem-Bank.webp",
       "video": "assets/videos/previews/Unlimited-Math-Problem-Bank-Video.mp4"
     },
     "type": "external",
@@ -57,7 +57,7 @@
     "categories": ["音樂", "教學工具"],
     "platforms": ["電腦","電子白板", "平板", "手機"],
     "preview": {
-      "image": "assets/images/previews/beatpie.png",
+      "image": "assets/images/previews/beatpie.webp",
       "video": ""
     },
     "type": "external",
@@ -81,7 +81,7 @@
     "categories": ["教學工具"],
     "platforms": ["電子白板 (推薦)", "電腦", "平板"],
     "preview": {
-      "image": "assets/images/previews/Mathearch.png",
+      "image": "assets/images/previews/Mathearch.webp",
       "video": ""
     },
     "type": "external",
@@ -104,7 +104,7 @@
     "categories": ["國語", "遊戲"],
     "platforms": ["電子白板 (推薦)", "電腦 (推薦)", "平板", "手機"],
     "preview": {
-      "image": "assets/images/previews/isekai-everyday.png",
+      "image": "assets/images/previews/isekai-everyday.webp",
       "video": "assets/videos/previews/isekai_everyday_Video.mp4"
     },
     "type": "external",
@@ -127,7 +127,7 @@
     "categories": ["數學", "教學工具"],
     "platforms": ["電子白板", "電腦", "平板", "手機"],
     "preview": {
-      "image": "assets/images/previews/CR-3D.png",
+      "image": "assets/images/previews/CR-3D.webp",
       "video": ""
     },
     "type": "external",
@@ -150,7 +150,7 @@
     "categories": ["國語", "數學", "備課工具"],
     "platforms": ["電腦"],
     "preview": {
-      "image": "assets/images/previews/Q-doc.png",
+      "image": "assets/images/previews/Q-doc.webp",
       "video": "assets/videos/previews/Q-doc.mp4"
     },
     "type": "external",
@@ -174,7 +174,7 @@
     "categories": ["教學工具"],
     "platforms": ["電子白板 (推薦)", "電腦", "平板"],
     "preview": {
-      "image": "assets/images/previews/Time-system-for-teachers.png",
+      "image": "assets/images/previews/Time-system-for-teachers.webp",
       "video": ""
     },
     "type": "external",
@@ -197,7 +197,7 @@
     "categories": ["數學", "備課工具"],
     "platforms": ["電腦"],
     "preview": {
-      "image": "assets/images/previews/basic-math-check.png",
+      "image": "assets/images/previews/basic-math-check.webp",
       "video": ""
     },
     "type": "external",

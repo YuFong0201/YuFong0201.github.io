@@ -6,17 +6,107 @@
  */
 
 const magneticRegistry = new Map();
-let isMagneticLoopRunning = false;
+let isMagneticListenersBound = false;
+let magneticRafId = null;
 let pointerX = -9999;
 let pointerY = -9999;
 let isPointerActive = false;
 
 /**
- * 啟動全域磁吸物理模擬迴圈 (60fps 阻尼插值，徹底避免卡頓或瞬間跳動)
+ * 按需喚醒磁吸物理模擬迴圈：僅在滑鼠移動或按鈕尚未歸位時執行，靜止與滾動時 0% CPU 佔用
  */
+function scheduleMagneticFrame() {
+  if (magneticRafId !== null) return;
+  magneticRafId = requestAnimationFrame(updateMagneticPhysics);
+}
+
+function updateMagneticPhysics() {
+  magneticRafId = null;
+  const isMobile = window.innerWidth <= 768;
+
+  // 第一階段：集中讀取幾何座標，避免與 style 寫入交錯造成 Layout Thrashing
+  const measurements = [];
+  magneticRegistry.forEach((state, btn) => {
+    if (!document.body.contains(btn)) {
+      magneticRegistry.delete(btn);
+      return;
+    }
+
+    const isNavLink = btn.closest('.nav-links') !== null;
+    if ((isNavLink && isMobile) || btn.offsetParent === null) {
+      measurements.push({ btn, state, rect: null });
+    } else if (isPointerActive) {
+      measurements.push({ btn, state, rect: btn.getBoundingClientRect() });
+    } else {
+      measurements.push({ btn, state, rect: null });
+    }
+  });
+
+  // 第二階段：集中計算並寫入 transform
+  let needsNextFrame = false;
+
+  measurements.forEach(({ btn, state, rect }) => {
+    if (rect) {
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      const dxEdge = Math.max(rect.left - pointerX, 0, pointerX - rect.right);
+      const dyEdge = Math.max(rect.top - pointerY, 0, pointerY - rect.bottom);
+      const edgeDistance = Math.hypot(dxEdge, dyEdge);
+
+      const triggerRadius = state.radius;
+
+      if (edgeDistance < triggerRadius) {
+        const proximity = 1 - edgeDistance / triggerRadius;
+        const easedPull = proximity * proximity * (3 - 2 * proximity);
+
+        const halfW = Math.max(rect.width / 2, 1);
+        const halfH = Math.max(rect.height / 2, 1);
+        const normX = Math.max(-1.25, Math.min(1.25, (pointerX - centerX) / halfW));
+        const normY = Math.max(-1.25, Math.min(1.25, (pointerY - centerY) / halfH));
+
+        state.targetX = normX * state.maxX * easedPull;
+        state.targetY = normY * state.maxY * easedPull;
+      } else {
+        state.targetX = 0;
+        state.targetY = 0;
+      }
+    } else {
+      state.targetX = 0;
+      state.targetY = 0;
+    }
+
+    state.currentX += (state.targetX - state.currentX) * 0.18;
+    state.currentY += (state.targetY - state.currentY) * 0.18;
+
+    const settled =
+      Math.abs(state.currentX - state.targetX) < 0.03 &&
+      Math.abs(state.currentY - state.targetY) < 0.03;
+
+    if (settled && state.targetX === 0 && state.targetY === 0) {
+      if (state.isDirty) {
+        state.currentX = 0;
+        state.currentY = 0;
+        btn.style.transform = '';
+        state.isDirty = false;
+      }
+    } else {
+      btn.style.transform = `translate3d(${state.currentX.toFixed(2)}px, ${state.currentY.toFixed(2)}px, 0)`;
+      state.isDirty = true;
+      if (!settled) {
+        needsNextFrame = true;
+      }
+    }
+  });
+
+  if (needsNextFrame) {
+    scheduleMagneticFrame();
+  }
+}
+
 function ensureMagneticLoop() {
-  if (isMagneticLoopRunning) return;
-  isMagneticLoopRunning = true;
+  if (isMagneticListenersBound) return;
+  isMagneticListenersBound = true;
 
   window.addEventListener(
     'mousemove',
@@ -24,81 +114,15 @@ function ensureMagneticLoop() {
       pointerX = e.clientX;
       pointerY = e.clientY;
       isPointerActive = true;
+      scheduleMagneticFrame();
     },
     { passive: true }
   );
 
   document.addEventListener('mouseleave', () => {
     isPointerActive = false;
+    scheduleMagneticFrame();
   });
-
-  function updateMagneticPhysics() {
-    magneticRegistry.forEach((state, btn) => {
-      if (!document.body.contains(btn)) {
-        magneticRegistry.delete(btn);
-        return;
-      }
-
-      const isNavLink = btn.closest('.nav-links') !== null;
-      if ((isNavLink && window.innerWidth <= 768) || btn.offsetParent === null) {
-        state.targetX = 0;
-        state.targetY = 0;
-      } else if (isPointerActive) {
-        const rect = btn.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-
-        const dxEdge = Math.max(rect.left - pointerX, 0, pointerX - rect.right);
-        const dyEdge = Math.max(rect.top - pointerY, 0, pointerY - rect.bottom);
-        const edgeDistance = Math.hypot(dxEdge, dyEdge);
-
-        const triggerRadius = state.radius;
-
-        if (edgeDistance < triggerRadius) {
-          const proximity = 1 - edgeDistance / triggerRadius;
-          const easedPull = proximity * proximity * (3 - 2 * proximity);
-
-          const halfW = Math.max(rect.width / 2, 1);
-          const halfH = Math.max(rect.height / 2, 1);
-          const normX = Math.max(-1.25, Math.min(1.25, (pointerX - centerX) / halfW));
-          const normY = Math.max(-1.25, Math.min(1.25, (pointerY - centerY) / halfH));
-
-          state.targetX = normX * state.maxX * easedPull;
-          state.targetY = normY * state.maxY * easedPull;
-        } else {
-          state.targetX = 0;
-          state.targetY = 0;
-        }
-      } else {
-        state.targetX = 0;
-        state.targetY = 0;
-      }
-
-      state.currentX += (state.targetX - state.currentX) * 0.16;
-      state.currentY += (state.targetY - state.currentY) * 0.16;
-
-      if (
-        Math.abs(state.currentX) < 0.02 &&
-        Math.abs(state.currentY) < 0.02 &&
-        state.targetX === 0 &&
-        state.targetY === 0
-      ) {
-        if (state.isDirty) {
-          state.currentX = 0;
-          state.currentY = 0;
-          btn.style.transform = '';
-          state.isDirty = false;
-        }
-      } else {
-        btn.style.transform = `translate3d(${state.currentX.toFixed(2)}px, ${state.currentY.toFixed(2)}px, 0)`;
-        state.isDirty = true;
-      }
-    });
-
-    requestAnimationFrame(updateMagneticPhysics);
-  }
-
-  requestAnimationFrame(updateMagneticPhysics);
 }
 
 /**

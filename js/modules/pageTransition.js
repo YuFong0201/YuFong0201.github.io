@@ -18,18 +18,34 @@ export function setPageHydrateHandler(handler) {
 }
 
 /**
+ * 解析站內三大核心頁面路由鍵值（相容無 .html 乾淨網址與舊版 .html 網址）
+ */
+function getRouteKey(pathname) {
+  const path = String(pathname || '').toLowerCase().replace(/\/+$/, '') || '/';
+  if (path === '/' || path === '/index.html') return 'home';
+  if (path === '/changelog' || path === '/changelog.html') return 'changelog';
+  if (path === '/feedback' || path === '/feedback.html') return 'feedback';
+  return null;
+}
+
+/**
+ * 將站內路由正規化為無 .html 的乾淨網址（/、/changelog、/feedback）
+ */
+function toCleanRouteUrl(urlObj) {
+  const key = getRouteKey(urlObj.pathname);
+  if (!key) return urlObj;
+  const cleanPath = key === 'home' ? '/' : `/${key}`;
+  const cleanUrl = new URL(urlObj.href);
+  cleanUrl.pathname = cleanPath;
+  return cleanUrl;
+}
+
+/**
  * 判斷是否為站內可由 App-Shell 接管的三個核心頁面
  */
 function isAppShellRoute(urlObj) {
   if (urlObj.origin !== window.location.origin) return false;
-  const path = urlObj.pathname.toLowerCase();
-  return (
-    path === '/' ||
-    path.endsWith('/') ||
-    path.endsWith('/index.html') ||
-    path.endsWith('/changelog.html') ||
-    path.endsWith('/feedback.html')
-  );
+  return getRouteKey(urlObj.pathname) !== null;
 }
 
 /**
@@ -84,23 +100,17 @@ function hideTopNavProgressBar() {
  * 同步導覽列連結的 .active 狀態
  */
 function syncNavbarActiveState(targetUrl) {
-  const targetPath = targetUrl.pathname.toLowerCase();
-  const isChangelog = targetPath.endsWith('changelog.html');
-  const isFeedback = targetPath.endsWith('feedback.html');
+  const routeKey = getRouteKey(targetUrl.pathname) || 'home';
 
   document.querySelectorAll('#nav-links a').forEach((a) => {
-    const href = (a.getAttribute('href') || '').toLowerCase();
-    let shouldActive = false;
-
-    if (isChangelog) {
-      shouldActive = href.includes('changelog.html');
-    } else if (isFeedback) {
-      shouldActive = href.includes('feedback.html');
-    } else {
-      shouldActive = href.includes('index.html') || href === './' || href === '/';
+    const href = a.getAttribute('href') || '';
+    let linkKey = null;
+    try {
+      linkKey = getRouteKey(new URL(href, window.location.origin).pathname);
+    } catch {
+      linkKey = null;
     }
-
-    a.classList.toggle('active', shouldActive);
+    a.classList.toggle('active', linkKey === routeKey);
   });
 }
 
@@ -140,17 +150,30 @@ async function ensurePageStylesheets(parsedDoc) {
 }
 
 /**
- * 抓取並快取目標頁面 HTML
+ * 抓取並快取目標頁面 HTML（若本機靜態伺服器不支援無副檔名路徑，自動回退抓取 .html）
  */
 async function fetchTargetDocument(urlStr) {
-  if (pageHtmlCache.has(urlStr)) {
-    return pageHtmlCache.get(urlStr);
+  const targetUrl = new URL(urlStr, window.location.origin);
+  const cleanUrl = toCleanRouteUrl(targetUrl);
+  const cacheKey = cleanUrl.href;
+
+  if (pageHtmlCache.has(cacheKey)) {
+    return pageHtmlCache.get(cacheKey);
   }
 
-  const res = await fetch(urlStr, { credentials: 'same-origin' });
+  let res = await fetch(cleanUrl.href, { credentials: 'same-origin' });
+  if (!res.ok) {
+    const routeKey = getRouteKey(cleanUrl.pathname);
+    if (routeKey) {
+      const fallbackPath = routeKey === 'home' ? '/index.html' : `/${routeKey}.html`;
+      const fallbackUrl = new URL(fallbackPath, window.location.origin);
+      res = await fetch(fallbackUrl.href, { credentials: 'same-origin' });
+    }
+  }
+
   if (!res.ok) throw new Error(`無法載入頁面: ${res.status}`);
   const htmlText = await res.text();
-  pageHtmlCache.set(urlStr, htmlText);
+  pageHtmlCache.set(cacheKey, htmlText);
   return htmlText;
 }
 
@@ -170,20 +193,22 @@ function initSmartPrefetcher() {
     }
 
     if (!isAppShellRoute(targetUrl)) return;
+    const cleanTarget = toCleanRouteUrl(targetUrl);
+    const cleanCurrent = toCleanRouteUrl(new URL(window.location.href));
     if (
-      targetUrl.pathname === window.location.pathname &&
-      targetUrl.search === window.location.search
+      cleanTarget.pathname === cleanCurrent.pathname &&
+      cleanTarget.search === cleanCurrent.search
     ) {
       return;
     }
 
-    fetchTargetDocument(targetUrl.href).catch(() => {});
+    fetchTargetDocument(cleanTarget.href).catch(() => {});
 
-    const pathLower = targetUrl.pathname.toLowerCase();
-    if (pathLower.endsWith('changelog.html') && !prefetchedJson.has('changelog')) {
+    const routeKey = getRouteKey(cleanTarget.pathname);
+    if (routeKey === 'changelog' && !prefetchedJson.has('changelog')) {
       prefetchedJson.add('changelog');
       fetch('data/changelog.json', { priority: 'low' }).catch(() => {});
-    } else if (!pathLower.endsWith('feedback.html') && !prefetchedJson.has('tools')) {
+    } else if (routeKey === 'home' && !prefetchedJson.has('tools')) {
       prefetchedJson.add('tools');
       fetch('data/tools.json', { priority: 'low' }).catch(() => {});
     }
@@ -232,12 +257,14 @@ function resolveOriginPoint(origin, targetUrl) {
   }
 
   // 嘗試尋找導覽列上對應目標頁面的可見按鈕中心點
-  const targetPath = targetUrl.pathname.toLowerCase();
+  const targetKey = getRouteKey(targetUrl.pathname) || 'home';
   const matchedNav = Array.from(document.querySelectorAll('#nav-links a')).find((a) => {
-    const href = (a.getAttribute('href') || '').toLowerCase();
-    if (targetPath.endsWith('changelog.html')) return href.includes('changelog.html');
-    if (targetPath.endsWith('feedback.html')) return href.includes('feedback.html');
-    return href.includes('index.html') || href === './' || href === '/';
+    const href = a.getAttribute('href') || '';
+    try {
+      return getRouteKey(new URL(href, window.location.origin).pathname) === targetKey;
+    } catch {
+      return false;
+    }
   });
 
   if (matchedNav) {
@@ -266,76 +293,48 @@ function computeMaxRadius(x, y) {
 }
 
 /**
- * 第一階段動畫：從點擊座標圓形擴散出品牌藍 (#009FB7) 覆蓋全螢幕主內容區
+ * 第一階段動畫：純 GPU 合成（transform: scale）由點擊座標圓形擴散覆蓋全螢幕
  */
 function expandBrandCircleCover(x, y, maxRadius) {
   return new Promise((resolve) => {
     const overlay = getCircleOverlay();
+    const targetScale = maxRadius / 100;
 
-    // 重置為點擊處半徑 0 的實心圓
     overlay.style.transition = 'none';
     overlay.style.opacity = '1';
-    overlay.style.maskImage = 'none';
-    overlay.style.webkitMaskImage = 'none';
-    overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`;
-    overlay.style.webkitClipPath = `circle(0px at ${x}px ${y}px)`;
+    overlay.style.transform = `translate3d(${x}px, ${y}px, 0) scale(0)`;
     overlay.classList.add('is-active');
 
-    // 強制瀏覽器重排鎖定起點
+    // 強制鎖定起點後啟動 GPU 合成過渡
     void overlay.offsetWidth;
 
-    const duration = 360;
-    overlay.style.transition = `clip-path ${duration}ms cubic-bezier(0.32, 0, 0.2, 1), -webkit-clip-path ${duration}ms cubic-bezier(0.32, 0, 0.2, 1)`;
-    overlay.style.clipPath = `circle(${maxRadius}px at ${x}px ${y}px)`;
-    overlay.style.webkitClipPath = `circle(${maxRadius}px at ${x}px ${y}px)`;
+    const duration = 340;
+    overlay.style.transition = `transform ${duration}ms cubic-bezier(0.32, 0, 0.2, 1)`;
+    overlay.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${targetScale.toFixed(3)})`;
 
     setTimeout(resolve, duration);
   });
 }
 
 /**
- * 第三階段動畫：持續向外擴散（從點擊中心打開透明圓洞向外推開品牌藍波浪，揭露新頁面）
+ * 第三階段動畫：純 GPU 合成（transform + opacity）微擴散淡出揭露新頁面，零 mask-image 逐幀重繪
  */
 function continueExpandIrisReveal(x, y, maxRadius) {
   return new Promise((resolve) => {
     const overlay = getCircleOverlay();
-    const duration = 460;
-    const startTime = performance.now();
+    const endScale = (maxRadius / 100) * 1.12;
+    const duration = 340;
 
-    // 取消 clip-path，改用平滑徑向光圈遮罩由內而外持續擴散推開
-    overlay.style.transition = 'none';
-    overlay.style.clipPath = 'none';
-    overlay.style.webkitClipPath = 'none';
+    overlay.style.transition = `transform ${duration}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${duration}ms ease-out`;
+    overlay.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${endScale.toFixed(3)})`;
+    overlay.style.opacity = '0';
 
-    const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
-
-    const step = (now) => {
-      const elapsed = now - startTime;
-      const rawProgress = Math.min(elapsed / duration, 1);
-      const eased = easeOutExpo(rawProgress);
-
-      // 內圈透明洞從 0 持續擴散至 maxRadius + 80px，邊緣保留柔和品牌藍光暈羽化帶
-      const innerR = eased * (maxRadius + 80);
-      const feather = 64;
-      const outerR = innerR + feather;
-
-      const maskGrad = `radial-gradient(circle at ${x}px ${y}px, transparent ${innerR.toFixed(1)}px, rgba(0, 0, 0, 0.55) ${(innerR + feather * 0.45).toFixed(1)}px, #000 ${outerR.toFixed(1)}px)`;
-      overlay.style.maskImage = maskGrad;
-      overlay.style.webkitMaskImage = maskGrad;
-
-      if (rawProgress < 1) {
-        requestAnimationFrame(step);
-      } else {
-        overlay.classList.remove('is-active');
-        overlay.style.maskImage = 'none';
-        overlay.style.webkitMaskImage = 'none';
-        overlay.style.clipPath = 'circle(0px at 50% 50%)';
-        overlay.style.webkitClipPath = 'circle(0px at 50% 50%)';
-        resolve();
-      }
-    };
-
-    requestAnimationFrame(step);
+    setTimeout(() => {
+      overlay.classList.remove('is-active');
+      overlay.style.transition = 'none';
+      overlay.style.transform = 'translate3d(50vw, 50vh, 0) scale(0)';
+      resolve();
+    }, duration);
   });
 }
 
@@ -343,21 +342,24 @@ function continueExpandIrisReveal(x, y, maxRadius) {
  * 執行品牌藍圓形持續擴散無刷新轉場
  */
 export async function navigateWithSpatialTransition(targetHref, { pushHistory = true, origin = null } = {}) {
-  const targetUrl = new URL(targetHref, window.location.origin);
+  const rawTargetUrl = new URL(targetHref, window.location.origin);
 
-  // 若點擊當前頁面，平滑捲回頂部
-  if (
-    targetUrl.pathname === window.location.pathname &&
-    targetUrl.search === window.location.search
-  ) {
-    forceCloseMobileMenu();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  // 非站內三頁交由原生瀏覽器處理
+  if (!isAppShellRoute(rawTargetUrl)) {
+    window.location.href = rawTargetUrl.href;
     return;
   }
 
-  // 非站內三頁交由原生瀏覽器處理
-  if (!isAppShellRoute(targetUrl)) {
-    window.location.href = targetUrl.href;
+  const targetUrl = toCleanRouteUrl(rawTargetUrl);
+  const currentCleanUrl = toCleanRouteUrl(new URL(window.location.href));
+
+  // 若點擊當前頁面，平滑捲回頂部
+  if (
+    targetUrl.pathname === currentCleanUrl.pathname &&
+    targetUrl.search === currentCleanUrl.search
+  ) {
+    forceCloseMobileMenu();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
 
@@ -448,8 +450,18 @@ export async function navigateWithSpatialTransition(targetHref, { pushHistory = 
 }
 
 export function initPageTransition() {
+  // 若使用者透過舊連結（如 /index.html、/changelog.html）進站，自動將網址列正規化為乾淨網址
+  if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+    const currentUrl = new URL(window.location.href);
+    const cleanUrl = toCleanRouteUrl(currentUrl);
+    if (cleanUrl.pathname !== currentUrl.pathname) {
+      window.history.replaceState({ url: cleanUrl.href }, '', cleanUrl.href);
+    }
+  }
+
   try {
-    pageHtmlCache.set(window.location.href, document.documentElement.outerHTML);
+    const cacheKey = toCleanRouteUrl(new URL(window.location.href)).href;
+    pageHtmlCache.set(cacheKey, document.documentElement.outerHTML);
   } catch {
     // 忽略序列化異常
   }

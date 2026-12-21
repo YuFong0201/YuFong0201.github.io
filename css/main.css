@@ -418,20 +418,25 @@ header {
    ========================================================================== */
 .brand-circle-transition {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 200px;
+  height: 200px;
+  margin-left: -100px;
+  margin-top: -100px;
+  border-radius: 50%;
   z-index: 98;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
   background: radial-gradient(
-    circle at 50% 35%,
+    circle at 50% 40%,
     #14B8CE 0%,
     #009FB7 52%,
     #007F94 100%
   );
-  clip-path: circle(0px at 50% 50%);
-  -webkit-clip-path: circle(0px at 50% 50%);
-  will-change: clip-path, mask-image, opacity;
+  transform: translate3d(50vw, 50vh, 0) scale(0);
+  will-change: transform, opacity;
 }
 
 .brand-circle-transition.is-active {
