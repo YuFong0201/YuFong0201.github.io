@@ -38,7 +38,7 @@
       "video": "assets/videos/previews/Unlimited-Math-Problem-Bank-Video.mp4"
     },
     "type": "external",
-    "url": "https://yufong0201.github.io/Unlimited-Math-Problem-Bank/",
+    "url": "https://qiedulab.com/Unlimited-Math-Problem-Bank/",
     "features": [
       "支援國小全年級主題隨機出題",
       "一鍵輸出 PDF 學習單與解答頁",
@@ -61,7 +61,7 @@
       "video": ""
     },
     "type": "external",
-    "url": "https://yufong0201.github.io/Beatpie/",
+    "url": "https://qiedulab.com/Beatpie/",
     "features": [
       "補足Chrome Music Lab過於簡單、GarageBand太過複雜的銜接性產品",
       "讓學生使用簡單易用的軟體嘗試創作自己的音樂，且能力及學習經驗能有效銜接更複雜的工具",
@@ -69,26 +69,27 @@
     ]
   },
 
+
   {
-    "id": "Time-system-for-teachers",
-    "title": "教室時間管理大師",
+    "id": "Mathearch",
+    "title": "Matchearch 數學迷思資料庫",
     "featured": false,
     "status": "active",
-    "version": "V1.0.0",
-    "updatedAt": "2026-11-09",
-    "description": "一個簡單的數位時鐘",
+    "version": "V1.1.0",
+    "updatedAt": "2026-12-19",
+    "description": "國小數學迷思資料檢索工具",
     "categories": ["教學工具"],
     "platforms": ["電子白板 (推薦)", "電腦", "平板"],
     "preview": {
-      "image": "assets/images/previews/Time-system-for-teachers.png",
+      "image": "assets/images/previews/Mathearch.png",
       "video": ""
     },
     "type": "external",
-    "url": "https://yufong0201.github.io/Time-system-for-teachers/",
+    "url": "https://qiedulab.com/Mathearch/",
     "features": [
-      "主要適用於教室的電子白板，包含簡單的時間顯示、正倒數計時器、番茄時鐘、整日考程時鐘等功能",
-      "可用於早自修、小組討論、自修、閱讀時間、段考等多種情境",
-      "極簡的視覺設計避免造成學生分心"
+      "蒐集國小常見數學錯誤與計算迷思，提供教師教學範例與方法參考",
+      "部分內容提供工作分析(步驟拆解)與圖示化呈現，適用於學習障礙與自閉症學生",
+      "內容經教師社群審核與資料補充，並持續擴充中"
     ]
   },
 
@@ -107,7 +108,7 @@
       "video": "assets/videos/previews/isekai_everyday_Video.mp4"
     },
     "type": "external",
-    "url": "https://yufong0201.github.io/isekai-everyday/",
+    "url": "https://qiedulab.com/isekai-everyday/",
     "features": [
       "《今天也要前往異世界?!》是一款以故事接龍為核心的卡牌遊戲，玩家透過抽牌並撰寫故事的方式，來共同創作一個與眾不同的故事。",
       "透過卡牌引導，激發學生想像力與創造力，同時訓練學生的敘事能力與寫作技巧。",
@@ -130,7 +131,7 @@
       "video": ""
     },
     "type": "external",
-    "url": "https://yufong0201.github.io/CR-3D/",
+    "url": "https://qiedulab.com/CR-3D/",
     "features": [
       "注意 : 平板及手機用戶需點選全螢幕按鈕使用，避免網址列擋住積木選擇區",
       "適用於電子白板等觸控介面，單指旋轉、雙指平移畫面",
@@ -140,7 +141,7 @@
 
   {
     "id": "Q-doc",
-    "title": "奇蹟編輯器",
+    "title": "奇蹟編輯器 (Beta)",
     "featured": false,
     "status": "active",
     "version": "V0.6.0 (beta)",
@@ -153,14 +154,38 @@
       "video": "assets/videos/previews/Q-doc.mp4"
     },
     "type": "external",
-    "url": "https://yufong0201.github.io/Q-doc/",
+    "url": "https://qiedulab.com/Q-doc/",
     "features": [
-      "Q-doc是一款為教師專門設計的考卷編輯器，以解決Word排版太難用的問題",
+      "Q-doc是一款為教師專門設計的考卷編輯器，以解決Word再出卷排版時太難用的問題",
       "平時製作學習單及小考卷時，可以使用預設題型模板，或使用空白模板自行設計題型",
-      "內建破音字注音便利修改、生難字檢測等常用功能(實驗性)、並附帶適用於特教生的題目語音報讀功能",
-      "且除了輸出紙本及PDF檔外，也支援線上作答(實驗性)"
+      "內建破音字注音便利修改、生難字檢測等常用功能(實驗性功能)、並附帶適用於特教生的題目語音報讀功能",
+      "且除了輸出紙本及PDF檔外，也支援線上作答(實驗性功能)"
     ]
   },
+
+  {
+    "id": "Time-system-for-teachers",
+    "title": "教室時間管理大師",
+    "featured": false,
+    "status": "active",
+    "version": "V1.0.0",
+    "updatedAt": "2026-11-09",
+    "description": "一個簡單的數位時鐘",
+    "categories": ["教學工具"],
+    "platforms": ["電子白板 (推薦)", "電腦", "平板"],
+    "preview": {
+      "image": "assets/images/previews/Time-system-for-teachers.png",
+      "video": ""
+    },
+    "type": "external",
+    "url": "https://qiedulab.com/Time-system-for-teachers/",
+    "features": [
+      "主要適用於教室的電子白板，包含簡單的時間顯示、正倒數計時器、番茄時鐘、整日考程時鐘等功能",
+      "可用於早自修、小組討論、自修、閱讀時間、段考等多種情境",
+      "極簡的視覺設計避免造成學生分心"
+    ]
+  },
+
     {
     "id": "basic-math-check",
     "title": "國小數學計算能力診斷計分系統",
@@ -168,7 +193,7 @@
     "status": "maintenance",
     "version": "V1.2.0",
     "updatedAt": "2026-11-05",
-    "description": "參考現行數學能力測驗設計的易用型診斷系統，提供普通班教師在申請特教鑑定前的參考依據。",
+    "description": "目前為邀請制，僅供校內教師使用",
     "categories": ["數學", "備課工具"],
     "platforms": ["電腦"],
     "preview": {
@@ -176,7 +201,7 @@
       "video": ""
     },
     "type": "external",
-    "url": "https://yufong0201.github.io/basic-math-check/",
+    "url": "https://qiedulab.com/basic-math-check/",
     "features": [
       "參考「2019 基礎數學計算評量」各年級的測驗指標及「臺灣學生成就長期追蹤評量2017年測試題本及成果報告」設計",
       "提供試卷印製及線上計分產生評量報告的功能",
