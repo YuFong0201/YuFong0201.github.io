@@ -136,7 +136,6 @@ export function initMagneticButtons(root = document) {
   const selectors = [
     '.nav-links a',
     '.nav-cmd-btn',
-    '.footer-about-btn',
     '.modal-action-btn:not(.disabled)',
     '.submit-btn'
   ].join(', ');

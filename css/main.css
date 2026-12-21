@@ -377,38 +377,67 @@ header {
 .footer-actions {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
 }
 
-.footer-about-btn {
-  padding: 8px 20px;
+.footer-text-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 2px;
   font-size: 0.9rem;
-  font-weight: 700;
-  color: #111827;
-  background-color: #FFFFFF;
-  border: 1px solid rgba(17, 24, 39, 0.15);
-  border-radius: 50px;
+  font-weight: 600;
+  font-family: inherit;
+  line-height: 1.2;
+  color: #4B5563;
+  background: transparent;
+  border: none;
+  text-decoration: none;
   cursor: pointer;
-  transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.footer-about-btn:hover {
-  color: #FFFFFF;
-  background-color: #111827;
-  border-color: #111827;
-  box-shadow: 0 6px 14px rgba(17, 24, 39, 0.12);
+.footer-text-link:hover,
+.footer-text-link:focus-visible {
+  color: #009FB7;
+  outline: none;
+}
+
+.footer-sep {
+  color: #D1D5DB;
+  font-weight: 700;
+  user-select: none;
+  line-height: 1;
 }
 
 @media (max-width: 768px) {
   .site-footer {
-    padding: 1.75rem 1rem;
+    padding: 1.5rem 1rem 1.75rem 1rem;
   }
 
   .footer-container {
     flex-direction: column-reverse;
+    align-items: center;
     text-align: center;
-    gap: 0.875rem;
+    gap: 0.65rem;
+  }
+
+  .footer-actions {
+    justify-content: center;
+    gap: 0.25rem 0.55rem;
+  }
+
+  .footer-text-link {
+    min-height: 36px;
+    padding: 6px 4px;
+    font-size: 0.88rem;
+  }
+
+  .footer-copyright {
+    font-size: 0.84rem;
   }
 }
 
@@ -486,7 +515,6 @@ html.is-splashing .brand-circle-transition {
 /* 磁吸按鈕 GPU 加速優化 */
 .nav-links a,
 .nav-cmd-btn,
-.footer-about-btn,
 .modal-action-btn,
 .submit-btn {
   will-change: transform;

@@ -1,0 +1,160 @@
+/* ==========================================================================
+   服務條款與隱私權政策頁面專用樣式 (極簡卡片閱讀排版)
+   ========================================================================== */
+
+.legal-container {
+  width: 100%;
+  max-width: 780px;
+  margin: 2.5rem auto 4rem auto;
+  padding: 0 1.5rem;
+  box-sizing: border-box;
+}
+
+.legal-card {
+  background-color: #FFFFFF;
+  border-radius: 24px;
+  padding: 2.5rem 2.75rem;
+  border: 1px solid rgba(17, 24, 39, 0.06);
+  box-shadow: 0 12px 32px rgba(17, 24, 39, 0.05);
+}
+
+.legal-header {
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid #F3F4F6;
+}
+
+.legal-card .page-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.3;
+}
+
+.legal-updated {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #6B7280;
+}
+
+.legal-intro {
+  margin: 0 0 1.75rem 0;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: #374151;
+}
+
+.legal-section {
+  margin-bottom: 1.85rem;
+}
+
+.legal-section:last-of-type {
+  margin-bottom: 0;
+}
+
+.legal-section h2 {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 0.7rem 0;
+  padding-left: 0.75rem;
+  border-left: 3.5px solid #009FB7;
+  line-height: 1.4;
+}
+
+.legal-section p {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.98rem;
+  line-height: 1.8;
+  color: #4B5563;
+}
+
+.legal-section p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-section ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #4B5563;
+  font-size: 0.98rem;
+  line-height: 1.8;
+}
+
+.legal-section li {
+  margin-bottom: 0.5rem;
+}
+
+.legal-section li:last-child {
+  margin-bottom: 0;
+}
+
+.legal-section strong {
+  color: #111827;
+  font-weight: 700;
+}
+
+.legal-section a {
+  color: #009FB7;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0, 159, 183, 0.35);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.legal-section a:hover {
+  color: #007A8E;
+  border-bottom-color: #007A8E;
+}
+
+.legal-cross-nav {
+  margin-top: 2.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed #E5E7EB;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.92rem;
+}
+
+.legal-cross-nav a {
+  color: #4B5563;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.legal-cross-nav a:hover {
+  color: #009FB7;
+}
+
+@media (max-width: 640px) {
+  .legal-container {
+    margin: 1.5rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+
+  .legal-card {
+    padding: 1.5rem 1.25rem;
+    border-radius: 20px;
+  }
+
+  .legal-card .page-title {
+    font-size: 1.55rem;
+  }
+
+  .legal-section h2 {
+    font-size: 1.08rem;
+  }
+
+  .legal-intro,
+  .legal-section p,
+  .legal-section ul {
+    font-size: 0.94rem;
+    line-height: 1.75;
+  }
+}

@@ -18,13 +18,15 @@ export function setPageHydrateHandler(handler) {
 }
 
 /**
- * 解析站內三大核心頁面路由鍵值（相容無 .html 乾淨網址與舊版 .html 網址）
+ * 解析站內核心頁面路由鍵值（相容無 .html 乾淨網址與舊版 .html 網址）
  */
 function getRouteKey(pathname) {
   const path = String(pathname || '').toLowerCase().replace(/\/+$/, '') || '/';
   if (path === '/' || path === '/index.html') return 'home';
   if (path === '/changelog' || path === '/changelog.html') return 'changelog';
   if (path === '/feedback' || path === '/feedback.html') return 'feedback';
+  if (path === '/terms' || path === '/terms.html') return 'terms';
+  if (path === '/privacy' || path === '/privacy.html') return 'privacy';
   return null;
 }
 
