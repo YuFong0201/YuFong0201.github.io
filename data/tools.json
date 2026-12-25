@@ -98,11 +98,11 @@
     "title": "故事接龍卡牌遊戲",
     "featured": false,
     "status": "active",
-    "version": "V1.5.0",
+    "version": "V2.0.0",
     "updatedAt": "2026-11-12",
-    "description": "《今天也要前往異世界?!》",
+    "description": "《今天也要前往異世界?!》V2.0.0 全面更新，加入各版本國語課本主題牌組",
     "categories": ["國語", "遊戲"],
-    "platforms": ["電子白板 (推薦)", "電腦 (推薦)", "平板", "手機"],
+    "platforms": ["電子白板", "電腦", "平板", "手機"],
     "preview": {
       "image": "assets/images/previews/isekai-everyday.webp",
       "video": "assets/videos/previews/isekai_everyday_Video.mp4"
